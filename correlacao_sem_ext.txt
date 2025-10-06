@@ -1,0 +1,23 @@
+def two_dimensional_correlation(image_channel, mask, bias, activation_func):
+
+    img_height, img_width = image_channel.shape
+    mask_height, mask_width = mask.shape
+
+    pad_h = mask_height // 2
+    pad_w = mask_width // 2
+
+    output_channel = np.zeros(
+        (img_height - 2 * pad_h, img_width - 2 * pad_w), dtype=np.float32)
+
+    for i in range(pad_h, img_height - pad_h):
+        for j in range(pad_w, img_width - pad_w):
+
+            region = image_channel[i - pad_h: i + (mask_height - pad_h), j - pad_w: j + (mask_width - pad_w)]
+
+            correlated_value = np.sum(region * mask) + bias
+
+            activated_value = activation_func(correlated_value)
+
+            output_channel[i - pad_h, j - pad_w] = activated_value
+
+    return output_channel
